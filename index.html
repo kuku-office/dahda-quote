@@ -634,9 +634,14 @@
     <p id="sheetNote" style="margin:0; font-size:13.5px; color:var(--ink-2);"></p>
     <table class="sheet-rows" id="sheetRows"></table>
     <div class="bank-box" id="sheetBank"></div>
-    <div class="sheet-actions">
-      <button type="button" class="btn btn-primary" id="sheetCopy">접수 내역 복사하기</button>
-      <a class="btn btn-kakao" id="sheetKakao" href="#" target="_blank" rel="noopener">카카오톡으로 내역 보내기</a>
+    <div class="kakao-guide-box" style="background:#FFF9E6; border:1px solid #FFE082; border-radius:10px; padding:12px; margin:12px 0 6px 0; font-size:13px; line-height:1.55; color:#4E342E;">
+      <strong style="color:#D84315; display:block; margin-bottom:4px; font-size:13.5px;">⚠️ [필수] 카카오톡 채널로 '입금자명'을 꼭 남겨주세요!</strong>
+      안전한 개인 소통을 위해 <b>카카오톡 닿다 공식 채널</b>로만 입금 확인 및 완료 리포트를 전송해 드립니다.<br>
+      아래 버튼을 누르시면 <b>접수 내역이 복사</b>되고 <b>1:1 채팅방</b>이 바로 열립니다. 채팅창에 붙여넣기 해 주시면 확인 후 즉시 시작됩니다.
+    </div>
+    <div class="sheet-actions" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+      <a class="btn btn-kakao" id="sheetKakao" href="#" target="_blank" rel="noopener" style="font-weight:700; font-size:15px; padding:14px; text-align:center;">💬 카카오톡 1:1 채팅 열기 (내역 자동 복사)</a>
+      <button type="button" class="btn" id="sheetCopy" style="background:var(--bg-card); border:1px solid var(--line); color:var(--ink-2); font-size:13px; padding:10px;">접수 내역 수동 복사</button>
     </div>
   </div>
 </div>
@@ -651,7 +656,7 @@
     MAX_DAILY: 100,
     OPEN_HOUR: 17,
     BANK: "입금 계좌는 접수 후 문자/카톡으로 안내해 드립니다.",
-    KAKAO_URL: "https://pf.kakao.com/_uxnNeX",
+    KAKAO_URL: "https://pf.kakao.com/_uxnNeX/chat",
     GAS_URL: "https://script.google.com/macros/s/AKfycbynNZL9DR4AHNabcqW0TWARQ1DA4Hp4uy03Leb9B6as6VLGr2GbI1GMru8qV649vtw/exec"
   };
 
@@ -873,12 +878,26 @@
   el.sheet.addEventListener("click", function (e) {
     if (e.target === el.sheet) el.sheetClose.click();
   });
-  el.sheetCopy.addEventListener("click", function () {
+  function getOrderText() {
     var days = Math.ceil(qty / Math.max(1, daily));
-    var txt = "[닿다 접수]\n총 건수: " + qty + "건 (하루 " + daily + "건 / " + days + "일)\n총 금액: " + fmt(qty * CONFIG.PRICE) + "원\n매장: " + el.placeLink.value.trim() + "\n연락처: " + el.contact.value.trim() + "\n입금자명: " + el.payer.value.trim();
-    if (navigator.clipboard) navigator.clipboard.writeText(txt);
-    el.sheetCopy.textContent = "복사 완료!";
-    setTimeout(function () { el.sheetCopy.textContent = "접수 내역 복사하기"; }, 1800);
+    return "[닿다 접수 내역]\n매장: " + el.placeLink.value.trim() + "\n수량: " + qty + "건 (하루 " + daily + "건 / " + days + "일)\n총액: " + fmt(qty * CONFIG.PRICE) + "원\n입금자명: " + el.payer.value.trim() + "\n연락처: " + el.contact.value.trim();
+  }
+
+  el.sheetKakao.addEventListener("click", function () {
+    var txt = getOrderText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).catch(function () {});
+    }
+  });
+
+  el.sheetCopy.addEventListener("click", function () {
+    var txt = getOrderText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        el.sheetCopy.textContent = "복사 완료!";
+        setTimeout(function () { el.sheetCopy.textContent = "접수 내역 수동 복사"; }, 1800);
+      });
+    }
   });
 
   render();
