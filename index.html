@@ -189,11 +189,6 @@
     border-radius: var(--radius-lg); padding: 20px 18px;
     box-shadow: var(--shadow-card);
   }
-  .preview-banner {
-    background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E;
-    border-radius: var(--radius-sm); padding: 10px 12px;
-    font-size: 12.5px; margin-bottom: 18px; line-height: 1.45;
-  }
   .step { margin-bottom: 22px; }
   .step-head {
     display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
@@ -238,6 +233,12 @@
     background: transparent; outline: none;
   }
   .hint { margin: 7px 0 0; font-size: 13px; color: var(--ink-3); }
+  .kakao-inline { margin: 8px 0 0; font-size: 12.6px; line-height: 1.5; color: var(--ink-3); }
+  .kakao-inline a {
+    color: var(--brand); font-weight: 700; text-decoration: underline;
+    text-decoration-color: rgba(29, 78, 216, 0.35); text-underline-offset: 3px;
+  }
+  .kakao-inline a:active { opacity: .7; }
 
   /* Receipt Quote Box */
   .quote-box {
@@ -282,25 +283,6 @@
   .field input[aria-invalid="true"] { border-color: var(--danger); }
   .err { margin: 5px 0 0; font-size: 12.5px; color: var(--danger); font-weight: 600; }
   .after-submit { margin: 10px 0 0; text-align: center; font-size: 12.5px; color: var(--ink-3); }
-
-  /* Sample Card */
-  .sample-card {
-    background: var(--surface); border: 1px solid var(--line);
-    border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card);
-  }
-  .sample-card img { display: block; width: 100%; height: auto; }
-  .sample-body { padding: 16px 18px; }
-  .sample-tag {
-    display: inline-block; font-size: 11.5px; font-weight: 700;
-    padding: 3px 8px; border-radius: 6px; background: var(--surface-sub); color: var(--ink-2);
-    margin-bottom: 8px;
-  }
-  .sample-quote {
-    background: var(--bg); border-left: 3px solid var(--brand);
-    padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 13.5px; color: var(--ink-2);
-    margin: 0 0 10px;
-  }
-  .sample-caption { margin: 0; font-size: 13px; color: var(--ink-3); }
 
   /* 5-step Timeline */
   .timeline {
@@ -419,7 +401,7 @@
       </div>
       <div class="hero-meta-grid">
         <div><span>최소 진행 수량</span><strong class="num">10건 (15,000원)</strong></div>
-        <div><span>하루 발행 수량</span><strong class="num">5건 이상 자유 지정</strong></div>
+        <div><span>하루 발행 수량</span><strong class="num">총량별 최대 5·10·20건</strong></div>
       </div>
       <div class="hero-btns">
         <a class="btn btn-white" href="#apply">10초 견적 내고 바로 접수하기</a>
@@ -471,7 +453,7 @@
     <div class="sec-head">
       <span class="sec-eyebrow">SELF QUOTE</span>
       <h2 class="sec-title" id="apply-h">견적 계산 & 바로 접수</h2>
-      <p class="sec-desc">원하는 건수를 입력하면 총액과 일정이 즉시 계산됩니다.</p>
+      <p class="sec-desc">원하는 건수를 입력하면 총액과 일정이 자동으로 계산됩니다.</p>
     </div>
 
     <div class="card">
@@ -485,10 +467,11 @@
           <div class="stepper">
             <button type="button" id="dMinus" aria-label="하루 발행 건수 1건 줄이기">−</button>
             <label class="sr-only" for="dailyInput">하루 발행 건수</label>
-            <input id="dailyInput" name="daily" type="text" inputmode="numeric" autocomplete="off" value="5" class="num">
+            <input id="dailyInput" name="daily" type="text" inputmode="numeric" autocomplete="off" value="2" class="num">
             <button type="button" id="dPlus" aria-label="하루 발행 건수 1건 늘리기">+</button>
           </div>
           <p class="hint" id="dailyHint">하루 2건씩이면 10건에 5일 걸립니다.</p>
+          <p class="kakao-inline"><a id="dailyKakao" href="https://pf.kakao.com/_uxnNeX/chat" target="_blank" rel="noopener">더 빠른 발행이나 대량(100건+) 주문은 카카오톡으로 일정 조율해 드릴게요 →</a></p>
         </div>
 
         <div class="step">
@@ -514,15 +497,15 @@
         <div class="quote-box" aria-live="polite">
           <dl class="quote-rows">
             <div class="quote-item"><dt>한 건 단가</dt><dd class="num">1,500원</dd></div>
-            <div class="quote-item"><dt>선택 수량</dt><dd class="num" id="qQty">30건</dd></div>
-            <div class="quote-item"><dt>하루 발행</dt><dd class="num" id="qDaily">5건</dd></div>
-            <div class="quote-item"><dt>예상 소요 기간</dt><dd class="num" id="qDays">6일</dd></div>
+            <div class="quote-item"><dt>선택 수량</dt><dd class="num" id="qQty">10건</dd></div>
+            <div class="quote-item"><dt>하루 발행</dt><dd class="num" id="qDaily">2건</dd></div>
+            <div class="quote-item"><dt>예상 소요 기간</dt><dd class="num" id="qDays">5일</dd></div>
           </dl>
           <div class="quote-total-row">
             <span class="lbl">총 견적 금액</span>
             <span class="val num" id="qTotal">15,000원</span>
           </div>
-          <p class="quote-start" id="qStart">지금 접수하시면 입금 확인 후 오늘부터 시작합니다.</p>
+          <p class="quote-start" id="qStart">입금 확인 후 안내드린 일정에 맞춰 발행을 시작합니다.</p>
         </div>
 
         <div class="step" style="margin-bottom: 18px;">
@@ -594,7 +577,7 @@
         <div class="ans">총 10건(15,000원)부터 진행할 수 있습니다. 하루 발행량은 편하게 정하실 수 있고, 총 건수에 따라 하루 최대 발행량이 달라집니다.</div>
       </details>
       <details class="faq-item">
-        <summary>오늘 바로 시작할 수 있나요?<span>+</span></summary>
+        <summary>시작 일정은 어떻게 되나요?<span>+</span></summary>
         <div class="ans">입금이 확인되면 안내드린 일정에 맞춰 발행을 시작합니다. 시작 일정은 접수 후 확인해 안내드립니다.</div>
       </details>
       <details class="faq-item">
@@ -629,11 +612,11 @@
     <div class="kakao-guide-box" style="background:#FFF9E6; border:1px solid #FFE082; border-radius:10px; padding:12px; margin:12px 0 6px 0; font-size:13px; line-height:1.55; color:#4E342E;">
       <strong style="color:#D84315; display:block; margin-bottom:4px; font-size:13.5px;">⚠️ [필수] 카카오톡 채널로 '입금자명'을 꼭 남겨주세요!</strong>
       안전한 개인 소통을 위해 <b>카카오톡 닿다 공식 채널</b>로만 입금 확인 및 완료 리포트를 전송해 드립니다.<br>
-      아래 버튼을 누르시면 <b>접수 내역이 복사</b>되고 <b>1:1 채팅방</b>이 바로 열립니다. 채팅창에 붙여넣기 해 주시면 확인 후 즉시 시작됩니다.
+      아래 버튼을 누르시면 <b>접수 내역이 복사</b>되고 <b>1:1 채팅방</b>이 바로 열립니다. 채팅창에 붙여넣어 주시면 확인 후 안내드린 일정에 맞춰 시작합니다.
     </div>
     <div class="sheet-actions" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
       <a class="btn btn-kakao" id="sheetKakao" href="#" target="_blank" rel="noopener" style="font-weight:700; font-size:15px; padding:14px; text-align:center;">💬 카카오톡 1:1 채팅 열기 (내역 자동 복사)</a>
-      <button type="button" class="btn" id="sheetCopy" style="background:var(--bg-card); border:1px solid var(--line); color:var(--ink-2); font-size:13px; padding:10px;">접수 내역 수동 복사</button>
+      <button type="button" class="btn" id="sheetCopy" style="background:var(--surface); border:1px solid var(--line); color:var(--ink-2); font-size:13px; padding:10px;">접수 내역 수동 복사</button>
     </div>
   </div>
 </div>
@@ -646,7 +629,6 @@
     MAX_QTY: 1000,
     MIN_DAILY: 1,
     MAX_DAILY: 20,
-    OPEN_HOUR: 17,
     BANK: "입금 계좌는 접수 후 문자/카톡으로 안내해 드립니다.",
     KAKAO_URL: "https://pf.kakao.com/_uxnNeX/chat",
     GAS_URL: "https://script.google.com/macros/s/AKfycbynNZL9DR4AHNabcqW0TWARQ1DA4Hp4uy03Leb9B6as6VLGr2GbI1GMru8qV649vtw/exec"
@@ -677,6 +659,8 @@
     placeLink: document.getElementById("placeLink"),
     contact: document.getElementById("contact"),
     payer: document.getElementById("payer"),
+    keyword: document.getElementById("keyword"),
+    photoNote: document.getElementById("photoNote"),
     linkErr: document.getElementById("linkErr"),
     contactErr: document.getElementById("contactErr"),
     payerErr: document.getElementById("payerErr"),
@@ -687,11 +671,13 @@
     sheetBank: document.getElementById("sheetBank"),
     sheetCopy: document.getElementById("sheetCopy"),
     sheetKakao: document.getElementById("sheetKakao"),
-    heroKakao: document.getElementById("heroKakao")
+    heroKakao: document.getElementById("heroKakao"),
+    dailyKakao: document.getElementById("dailyKakao")
   };
 
   el.heroKakao.href = CONFIG.KAKAO_URL;
   el.sheetKakao.href = CONFIG.KAKAO_URL;
+  el.dailyKakao.href = CONFIG.KAKAO_URL;
 
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   function clampQty(n) {
@@ -712,34 +698,24 @@
     if (n > cap) return cap;
     return n;
   }
-  function kst() {
-    var now = new Date();
-    var parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false
-    }).formatToParts(now);
-    var h = 0, m = 0;
-    for (var i = 0; i < parts.length; i++) {
-      if (parts[i].type === "hour") h = Number(parts[i].value) % 24;
-      if (parts[i].type === "minute") m = Number(parts[i].value);
-    }
-    return { h: h, text: (h < 10 ? "0" + h : h) + ":" + (m < 10 ? "0" + m : m) };
+  // Effective daily value shown/used for the current qty (does not mutate the
+  // user's chosen `daily` while qty is mid-typing — e.g. 1 → 10 → 100).
+  function effectiveDaily() {
+    var d = Math.min(daily, maxDailyFor(qty));
+    if (!isFinite(d) || d < CONFIG.MIN_DAILY) d = CONFIG.MIN_DAILY;
+    return d;
   }
 
   function render() {
-    daily = clampDaily(daily);
-    var d = Math.max(1, daily);
+    var d = effectiveDaily();
     var days = Math.ceil(qty / d);
     var total = qty * CONFIG.PRICE;
-    var t = kst();
-    var today = t.h < CONFIG.OPEN_HOUR;
 
     el.qQty.textContent = fmt(qty) + "건";
     el.qDaily.textContent = fmt(d) + "건";
     el.qDays.textContent = fmt(days) + "일";
     el.qTotal.textContent = fmt(total) + "원";
-    el.qStart.textContent = today
-      ? "입금 확인 후 안내드린 일정에 맞춰 발행을 시작합니다."
-      : "입금 확인 후 안내드린 일정에 맞춰 발행을 시작합니다.";
+    el.qStart.textContent = "입금 확인 후 안내드린 일정에 맞춰 발행을 시작합니다.";
 
     el.dailyHint.textContent = "하루 " + fmt(d) + "건씩이면 " + fmt(qty) + "건에 " + fmt(days) + "일 걸립니다.";
     el.stickyTotal.textContent = fmt(total) + "원";
@@ -749,17 +725,17 @@
       c.setAttribute("aria-pressed", Number(c.getAttribute("data-qty")) === qty ? "true" : "false");
     });
     if (document.activeElement !== el.qtyInput) el.qtyInput.value = qty;
-    if (document.activeElement !== el.dailyInput) el.dailyInput.value = daily;
+    if (document.activeElement !== el.dailyInput) el.dailyInput.value = d;
   }
 
-  function bindNumber(input, setter, min, max) {
+  function bindNumber(input, apply, min, max, afterCommit) {
     input.addEventListener("input", function () {
       var raw = input.value.replace(/[^0-9]/g, "");
       if (raw === "") return;
       var n = Number(raw);
       if (!isFinite(n)) return;
       if (n > max) n = max;
-      setter(n);
+      apply(n);
       render();
     });
     function commit() {
@@ -767,25 +743,27 @@
       var n = Number(raw);
       if (!isFinite(n) || raw === "" || n < min) n = min;
       if (n > max) n = max;
-      setter(n);
-      input.value = n;
+      var actual = apply(n);
+      if (afterCommit) afterCommit();
+      input.value = actual;
       render();
     }
     input.addEventListener("change", commit);
     input.addEventListener("blur", commit);
   }
 
-  bindNumber(el.dailyInput, function (v) { daily = clampDaily(v); }, CONFIG.MIN_DAILY, CONFIG.MAX_DAILY);
-  bindNumber(el.qtyInput, function (v) { qty = clampQty(v); }, CONFIG.MIN_QTY, CONFIG.MAX_QTY);
+  bindNumber(el.dailyInput, function (v) { daily = clampDaily(v); return daily; }, CONFIG.MIN_DAILY, CONFIG.MAX_DAILY);
+  bindNumber(el.qtyInput, function (v) { qty = clampQty(v); return qty; }, CONFIG.MIN_QTY, CONFIG.MAX_QTY, function () { daily = clampDaily(daily); });
 
   el.dMinus.addEventListener("click", function () { daily = clampDaily(daily - 1); render(); });
   el.dPlus.addEventListener("click", function () { daily = clampDaily(daily + 1); render(); });
-  el.qMinus.addEventListener("click", function () { qty = clampQty(qty - 10); render(); });
-  el.qPlus.addEventListener("click", function () { qty = clampQty(qty + 10); render(); });
+  el.qMinus.addEventListener("click", function () { qty = clampQty(qty - 10); daily = clampDaily(daily); render(); });
+  el.qPlus.addEventListener("click", function () { qty = clampQty(qty + 10); daily = clampDaily(daily); render(); });
 
   el.chips.forEach(function (b) {
     b.addEventListener("click", function () {
       qty = clampQty(Number(b.getAttribute("data-qty")));
+      daily = clampDaily(daily);
       render();
     });
   });
@@ -820,6 +798,10 @@
 
     if (!ok) return;
 
+    qty = clampQty(qty);
+    daily = clampDaily(daily);
+    var keywordVal = el.keyword.value.trim();
+    var photoVal = el.photoNote.value.trim();
     var days = Math.ceil(qty / Math.max(1, daily));
     var total = qty * CONFIG.PRICE;
     var rows = [
@@ -830,13 +812,16 @@
       ["연락처", contactVal],
       ["입금자명", payerVal]
     ];
+    if (keywordVal) rows.push(["희망 키워드", keywordVal]);
+    if (photoVal) rows.push(["희망 사진", photoVal]);
     el.sheetRows.innerHTML = rows.map(function (r) {
       return "<tr><th>" + r[0] + "</th><td>" + r[1].replace(/</g, "&lt;") + "</td></tr>";
     }).join("");
     var payload = {
       qty: qty, daily: daily, days: days, total: total,
-      start: (kst().h < CONFIG.OPEN_HOUR ? "오늘부터" : "내일부터"),
+      start: "안내 일정 맞춰 시작",
       link: linkVal, contact: contactVal, payer: payerVal,
+      keyword: keywordVal, photoNote: photoVal,
       submitted_at: new Date().toISOString()
     };
     if (CONFIG.GAS_URL) {
@@ -849,12 +834,12 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       }).then(function () {
-        el.sheetNote.textContent = "접수가 완료되어 담당자에게 바로 전달되었습니다. 아래 계좌로 입금해 주시면 확인 후 바로 시작합니다.";
+        el.sheetNote.textContent = "접수되었습니다. 입금 확인 후 안내드린 일정에 맞춰 발행을 시작합니다.";
         el.sheetBank.textContent = CONFIG.BANK;
         el.sheet.setAttribute("data-open", "true");
         el.sheet.setAttribute("aria-hidden", "false");
       }).catch(function () {
-        el.sheetNote.textContent = "일시적 전송 지연이 있어요. 아래 내역을 복사해 카톡으로 보내주시면 바로 접수됩니다.";
+        el.sheetNote.textContent = "일시적 전송 지연이 있어요. 아래 내역을 복사해 카톡으로 보내주시면 확인 후 접수해 드립니다.";
         el.sheetBank.textContent = CONFIG.BANK;
         el.sheet.setAttribute("data-open", "true");
         el.sheet.setAttribute("aria-hidden", "false");
@@ -863,7 +848,7 @@
         btn.textContent = "이 견적으로 작업 접수하기";
       });
     } else {
-      el.sheetNote.textContent = "[미리보기] 계좌·구글 시트 연동 시 누르는 즉시 시트 기록 + 슬랙 알림이 발송됩니다. (현재는 복사 폴백 상태)";
+      el.sheetNote.textContent = "[미리보기] 계좌·구글 시트 연동 시 누르면 시트 기록 + 슬랙 알림이 발송됩니다. (현재는 복사 폴백 상태)";
       el.sheetBank.textContent = CONFIG.BANK;
       el.sheet.setAttribute("data-open", "true");
       el.sheet.setAttribute("aria-hidden", "false");
@@ -878,8 +863,21 @@
     if (e.target === el.sheet) el.sheetClose.click();
   });
   function getOrderText() {
-    var days = Math.ceil(qty / Math.max(1, daily));
-    return "[닿다 접수 내역]\n매장: " + el.placeLink.value.trim() + "\n수량: " + qty + "건 (하루 " + daily + "건 / " + days + "일)\n총액: " + fmt(qty * CONFIG.PRICE) + "원\n입금자명: " + el.payer.value.trim() + "\n연락처: " + el.contact.value.trim();
+    var d = effectiveDaily();
+    var days = Math.ceil(qty / d);
+    var lines = [
+      "[닿다 접수 내역]",
+      "매장: " + el.placeLink.value.trim(),
+      "수량: " + qty + "건 (하루 " + d + "건 / " + days + "일)",
+      "총액: " + fmt(qty * CONFIG.PRICE) + "원",
+      "입금자명: " + el.payer.value.trim(),
+      "연락처: " + el.contact.value.trim()
+    ];
+    var kw = el.keyword.value.trim();
+    var ph = el.photoNote.value.trim();
+    if (kw) lines.push("희망 키워드: " + kw);
+    if (ph) lines.push("희망 사진: " + ph);
+    return lines.join("\n");
   }
 
   el.sheetKakao.addEventListener("click", function () {
