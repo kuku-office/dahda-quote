@@ -399,6 +399,73 @@
     font-size: 14px; font-weight: 700; color: var(--brand-dark); margin: 12px 0;
   }
   .sheet-actions { display: grid; gap: 8px; margin-top: 14px; }
+
+  /* v4.1: 필수 동의 3줄 */
+  .consent-box {
+    margin: 2px 0 16px; padding: 13px 14px 10px;
+    border: 1.5px solid var(--line); border-radius: var(--radius-md);
+    background: #F8FAFC;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .consent-box.is-invalid { border-color: var(--danger); background: #FEF2F2; }
+  .consent-all {
+    display: flex; align-items: center; gap: 9px;
+    padding-bottom: 10px; margin-bottom: 6px;
+    border-bottom: 1px dashed var(--line-strong);
+    font-size: 15px; font-weight: 800; color: var(--ink); cursor: pointer;
+  }
+  .consent-row {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 4px 0; margin: 0;
+    font-size: 13px; line-height: 1.5; color: var(--ink-2);
+    cursor: pointer;
+  }
+  .consent-row--privacy { gap: 6px; }
+  .consent-row--privacy label {
+    flex: 1; display: flex; align-items: flex-start; gap: 9px; cursor: pointer;
+  }
+  .consent-box input[type="checkbox"] {
+    -webkit-appearance: none; appearance: none;
+    width: 20px; height: 20px; margin: 0; flex-shrink: 0;
+    border: 1.5px solid var(--line-strong); border-radius: 6px; background: #fff;
+    display: inline-block; cursor: pointer;
+    transition: background .12s ease, border-color .12s ease;
+  }
+  .consent-all input[type="checkbox"] { width: 22px; height: 22px; border-radius: 7px; }
+  .consent-box input[type="checkbox"]:checked {
+    border-color: var(--brand);
+    background: var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.2 8.6l3.1 3.1L12.8 5' fill='none' stroke='%23fff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px 13px no-repeat;
+  }
+  .consent-box input[type="checkbox"]:indeterminate {
+    border-color: var(--brand);
+    background: linear-gradient(#fff, #fff) center / 10px 2px no-repeat, var(--brand);
+  }
+  .consent-box input[type="checkbox"]:focus-visible { outline: 3px solid rgba(29, 78, 216, 0.25); outline-offset: 2px; }
+  .consent-box input[aria-invalid="true"] { border-color: var(--danger); }
+  .consent-req { color: var(--brand); font-weight: 800; margin-right: 2px; }
+  .privacy-toggle {
+    flex-shrink: 0; margin-top: 2px; padding: 0 9px; min-height: 26px;
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    background: #fff; color: var(--ink-2); font-family: inherit;
+    font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .privacy-toggle[aria-expanded="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+  .privacy-detail {
+    margin: 4px 0 4px 29px; padding: 10px 12px;
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    font-size: 12.5px; line-height: 1.55; color: var(--ink-2);
+  }
+  .privacy-detail ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+  .privacy-detail li b { color: var(--ink); font-weight: 700; }
+  .consent-err { margin: 8px 0 0; font-size: 12.5px; color: var(--danger); font-weight: 700; }
+
+  /* v4.1: 완료 화면 (방법 B) */
+  .sheet-guide {
+    margin: 12px 0 4px; padding: 12px 13px;
+    background: #FFF9E6; border: 1px solid #FFE082; border-radius: 12px;
+    font-size: 13px; line-height: 1.55; color: #4E342E; font-weight: 600;
+  }
+  .sheet-rows td { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -544,9 +611,10 @@
           </div>
 
           <div class="field">
-            <label for="placeLink">매장명만 적어주셔도 돼요</label>
-            <input id="placeLink" name="link" type="text" autocomplete="off" placeholder="예) 강남 달봉이식당 또는 지도 링크">
-            <p class="err" id="linkErr" hidden>매장명이나 플레이스 링크를 입력해 주세요.</p>
+            <label for="placeLink">네이버 플레이스 주소</label>
+            <input id="placeLink" name="link" type="text" inputmode="url" autocomplete="off" placeholder="예) https://naver.me/AbCdEf">
+            <p class="hint">플레이스 앱에서 공유한 주소를 그대로 붙여넣어 주세요.</p>
+            <p class="err" id="linkErr" hidden>네이버 플레이스 주소(naver.me 또는 place.naver.com)를 입력해 주세요.</p>
           </div>
 
           <div class="field">
@@ -568,8 +636,40 @@
           <div class="field">
             <label for="payer">입금자명</label>
             <input id="payer" name="payer" type="text" autocomplete="off" placeholder="입금하실 분 성함">
+            <p class="hint">원활한 확인을 위해 업체명 또는 동일 성함으로 입금해 주세요.</p>
             <p class="err" id="payerErr" hidden>입금자명을 입력해 주세요.</p>
           </div>
+        </div>
+
+        <div class="consent-box" id="consentBox" role="group" aria-label="접수 전 필수 동의">
+          <label class="consent-all">
+            <input type="checkbox" id="agreeAll">
+            <span>전체 동의하기</span>
+          </label>
+          <label class="consent-row">
+            <input type="checkbox" class="consent-check" id="agreeAfter5" data-consent="after5">
+            <span><b class="consent-req">[필수]</b> 오후 5시 이후 입금 확인 건은 다음 날 시작됩니다.</span>
+          </label>
+          <label class="consent-row">
+            <input type="checkbox" class="consent-check" id="agreeMissing" data-consent="missing">
+            <span><b class="consent-req">[필수]</b> 일부 글은 누락될 수 있으며, 누락분은 확인 후 추가 발행 또는 환불됩니다.</span>
+          </label>
+          <div class="consent-row consent-row--privacy">
+            <label>
+              <input type="checkbox" class="consent-check" id="agreePrivacy" data-consent="privacy">
+              <span><b class="consent-req">[필수]</b> 개인정보 수집·이용에 동의합니다.</span>
+            </label>
+            <button type="button" class="privacy-toggle" id="privacyToggle" aria-expanded="false" aria-controls="privacyDetail">내용 보기</button>
+          </div>
+          <div class="privacy-detail" id="privacyDetail" hidden>
+            <ul>
+              <li><b>수집 목적:</b> 견적·입금 확인, 진행 일정 및 완료 리포트 안내</li>
+              <li><b>수집 항목:</b> 업체명(플레이스 주소), 입금자명, 연락처</li>
+              <li><b>보유 기간:</b> 작업 완료·정산 후 3개월 내 파기 (법령상 보존 대상 제외)</li>
+              <li><b>거부 권리:</b> 동의를 거부할 수 있으나, 접수 및 안내가 제한됩니다</li>
+            </ul>
+          </div>
+          <p class="consent-err" id="consentErr" hidden>접수하려면 필수 동의 3가지를 모두 체크해 주세요.</p>
         </div>
 
         <button type="submit" class="btn btn-primary" id="submitBtn">이 견적으로 작업 접수하기</button>
@@ -637,15 +737,10 @@
     </div>
     <p id="sheetNote" style="margin:0; font-size:13.5px; color:var(--ink-2);"></p>
     <table class="sheet-rows" id="sheetRows"></table>
-    <div class="bank-box" id="sheetBank"></div>
-    <div class="kakao-guide-box" style="background:#FFF9E6; border:1px solid #FFE082; border-radius:10px; padding:12px; margin:12px 0 6px 0; font-size:13px; line-height:1.55; color:#4E342E;">
-      <strong style="color:#D84315; display:block; margin-bottom:4px; font-size:13.5px;">⚠️ [필수] 카카오톡 채널로 '입금자명'을 꼭 남겨주세요!</strong>
-      안전한 개인 소통을 위해 <b>카카오톡 닿다 공식 채널</b>로만 입금 확인 및 완료 리포트를 전송해 드립니다.<br>
-      아래 버튼을 누르시면 <b>접수 내역이 복사</b>되고 <b>1:1 채팅방</b>이 바로 열립니다. 채팅창에 붙여넣어 주시면 확인 후 안내드린 일정에 맞춰 시작합니다.
-    </div>
-    <div class="sheet-actions" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-      <a class="btn btn-kakao" id="sheetKakao" href="#" target="_blank" rel="noopener" style="font-weight:700; font-size:15px; padding:14px; text-align:center;">💬 카카오톡 1:1 채팅 열기 (내역 자동 복사)</a>
-      <button type="button" class="btn" id="sheetCopy" style="background:var(--surface); border:1px solid var(--line); color:var(--ink-2); font-size:13px; padding:10px;">접수 내역 수동 복사</button>
+    <div class="sheet-guide" id="sheetGuide">아래 <b>[접수 내용 복사]</b> 후 카카오톡 닿다 채널에 붙여넣어 주시면 입금 계좌와 시작 일정을 바로 안내해 드립니다.</div>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-primary" id="sheetCopy">접수 내용 복사</button>
+      <a class="btn btn-kakao" id="sheetKakao" href="#" target="_blank" rel="noopener">카톡 채널 열기</a>
     </div>
   </div>
 </div>
@@ -658,13 +753,16 @@
     MAX_QTY: 1000,
     MIN_DAILY: 1,
     MAX_DAILY: 20,
-    BANK: "입금 계좌는 접수 후 문자/카톡으로 안내해 드립니다.",
     KAKAO_URL: "https://pf.kakao.com/_uxnNeX/chat",
-    GAS_URL: "https://script.google.com/macros/s/AKfycbynNZL9DR4AHNabcqW0TWARQ1DA4Hp4uy03Leb9B6as6VLGr2GbI1GMru8qV649vtw/exec"
+    // Apps Script /exec (v4 라이브와 동일)
+    GAS_URL: "https://script.google.com/macros/s/AKfycbynNZL9DR4AHNabcqW0TWARQ1DA4Hp4uy03Leb9B6as6VLGr2GbI1GMru8qV649vtw/exec",
+    // 메타 픽셀 ID는 아직 없음. 빈 값이면 스크립트 삽입·네트워크 요청 0건.
+    PIXEL_ID: ""
   };
 
   var qty = 10;
   var daily = 2;
+  var lastOrder = null;
 
   var el = {
     dailyInput: document.getElementById("dailyInput"),
@@ -693,11 +791,16 @@
     linkErr: document.getElementById("linkErr"),
     contactErr: document.getElementById("contactErr"),
     payerErr: document.getElementById("payerErr"),
+    consentBox: document.getElementById("consentBox"),
+    agreeAll: document.getElementById("agreeAll"),
+    consentChecks: document.querySelectorAll(".consent-check"),
+    consentErr: document.getElementById("consentErr"),
+    privacyToggle: document.getElementById("privacyToggle"),
+    privacyDetail: document.getElementById("privacyDetail"),
     sheet: document.getElementById("sheet"),
     sheetClose: document.getElementById("sheetClose"),
     sheetNote: document.getElementById("sheetNote"),
     sheetRows: document.getElementById("sheetRows"),
-    sheetBank: document.getElementById("sheetBank"),
     sheetCopy: document.getElementById("sheetCopy"),
     sheetKakao: document.getElementById("sheetKakao"),
     heroKakao: document.getElementById("heroKakao"),
@@ -707,6 +810,46 @@
   el.heroKakao.href = CONFIG.KAKAO_URL;
   el.sheetKakao.href = CONFIG.KAKAO_URL;
   el.dailyKakao.href = CONFIG.KAKAO_URL;
+
+  /* ── v4.1: 메타 픽셀 전환 이벤트 훅 ────────────────────────────
+     PIXEL_ID가 빈 값이면 initPixel()·trackEvent() 둘 다 즉시 빠져나가
+     스크립트 삽입도, 네트워크 요청도 전혀 일어나지 않습니다.
+     이벤트: QuoteView(견적 확인, 커스텀) · Contact(카톡 클릭) · Lead(접수 완료) */
+  var PIXEL_STANDARD_EVENTS = { Contact: true, Lead: true };
+
+  function initPixel() {
+    if (!CONFIG.PIXEL_ID || window.fbq) return;
+    (function (f, b, e, v, n, t, s) {
+      if (f.fbq) return;
+      n = f.fbq = function () {
+        if (n.callMethod) n.callMethod.apply(n, arguments);
+        else n.queue.push(arguments);
+      };
+      if (!f._fbq) f._fbq = n;
+      n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
+      t = b.createElement(e); t.async = true; t.src = v;
+      s = b.getElementsByTagName(e)[0];
+      if (s && s.parentNode) s.parentNode.insertBefore(t, s);
+      else b.head.appendChild(t);
+    })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+    window.fbq("init", CONFIG.PIXEL_ID);
+    window.fbq("track", "PageView");
+  }
+
+  function trackEvent(name, detail) {
+    if (!CONFIG.PIXEL_ID) return false;
+    try {
+      if (typeof window.fbq !== "function") return false;
+      var payload = detail || {};
+      if (PIXEL_STANDARD_EVENTS[name]) window.fbq("track", name, payload);
+      else window.fbq("trackCustom", name, payload);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  initPixel();
 
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   function clampQty(n) {
@@ -797,6 +940,89 @@
     });
   });
 
+  /* ── v4.1: 필수 동의 3줄 + 전체 동의 ─────────────────────────── */
+  function allConsentChecked() {
+    for (var i = 0; i < el.consentChecks.length; i++) {
+      if (!el.consentChecks[i].checked) return false;
+    }
+    return true;
+  }
+
+  function consentValues() {
+    var values = {};
+    el.consentChecks.forEach(function (c) {
+      values[c.getAttribute("data-consent")] = c.checked;
+    });
+    return values;
+  }
+
+  function clearConsentError() {
+    el.consentErr.hidden = true;
+    el.consentBox.classList.remove("is-invalid");
+    el.consentChecks.forEach(function (c) { c.setAttribute("aria-invalid", "false"); });
+  }
+
+  function syncConsentUi() {
+    var checked = 0;
+    el.consentChecks.forEach(function (c) { if (c.checked) checked++; });
+    var total = el.consentChecks.length;
+    el.agreeAll.checked = checked === total;
+    el.agreeAll.indeterminate = checked > 0 && checked < total;
+    if (checked === total) clearConsentError();
+  }
+
+  el.agreeAll.addEventListener("change", function () {
+    var on = el.agreeAll.checked;
+    el.consentChecks.forEach(function (c) { c.checked = on; });
+    el.agreeAll.indeterminate = false;
+    if (on) clearConsentError();
+  });
+
+  el.consentChecks.forEach(function (c) {
+    c.addEventListener("change", syncConsentUi);
+  });
+
+  el.privacyToggle.addEventListener("click", function () {
+    var open = el.privacyToggle.getAttribute("aria-expanded") === "true";
+    el.privacyToggle.setAttribute("aria-expanded", open ? "false" : "true");
+    el.privacyToggle.textContent = open ? "내용 보기" : "내용 접기";
+    el.privacyDetail.hidden = open;
+  });
+
+  /* ── v4.1: 플레이스 URL 형식 검증 ──────────────────────────────
+     place.naver.com · m.place.naver.com · naver.me · map.naver.com 만 허용 */
+  var ALLOWED_PLACE_HOSTS = ["place.naver.com", "m.place.naver.com", "naver.me", "map.naver.com"];
+
+  function isAllowedPlaceUrl(raw) {
+    var v = String(raw || "").trim();
+    if (!v) return false;
+    var candidate = /^https?:\/\//i.test(v) ? v : "https://" + v;
+    var parsed;
+    try { parsed = new URL(candidate); } catch (err) { return false; }
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
+    var host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    return ALLOWED_PLACE_HOSTS.indexOf(host) !== -1;
+  }
+
+  el.placeLink.addEventListener("input", function () {
+    if (isAllowedPlaceUrl(el.placeLink.value)) {
+      el.linkErr.hidden = true;
+      el.placeLink.setAttribute("aria-invalid", "false");
+    }
+  });
+  el.contact.addEventListener("input", function () {
+    if (el.contact.value.replace(/\s/g, "").length >= 5) {
+      el.contactErr.hidden = true;
+      el.contact.setAttribute("aria-invalid", "false");
+    }
+  });
+  el.payer.addEventListener("input", function () {
+    if (el.payer.value.trim().length > 0) {
+      el.payerErr.hidden = true;
+      el.payer.setAttribute("aria-invalid", "false");
+    }
+  });
+
   el.stickyGo.addEventListener("click", function () {
     if (el.placeLink.value.trim() && el.contact.value.trim() && el.payer.value.trim()) {
       el.form.dispatchEvent(new Event("submit", { cancelable: true }));
@@ -806,26 +1032,52 @@
     }
   });
 
+  function openSheet() {
+    el.sheet.setAttribute("data-open", "true");
+    el.sheet.setAttribute("aria-hidden", "false");
+  }
+  function closeSheet() {
+    el.sheet.setAttribute("data-open", "false");
+    el.sheet.setAttribute("aria-hidden", "true");
+  }
+
   el.form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var ok = true;
+    var firstInvalid = null;
+    function markInvalid(node) { if (!firstInvalid && node) firstInvalid = node; }
+
     var linkVal = el.placeLink.value.trim();
     var contactVal = el.contact.value.trim();
     var payerVal = el.payer.value.trim();
+    var linkOk = isAllowedPlaceUrl(linkVal);
+    var contactOk = contactVal.replace(/\s/g, "").length >= 5;
+    var payerOk = payerVal.length > 0;
+    var consentOk = allConsentChecked();
 
-    el.linkErr.hidden = linkVal.length > 0;
-    el.placeLink.setAttribute("aria-invalid", linkVal.length === 0);
-    if (!linkVal) ok = false;
+    el.linkErr.hidden = linkOk;
+    el.placeLink.setAttribute("aria-invalid", linkOk ? "false" : "true");
+    if (!linkOk) markInvalid(el.placeLink);
 
-    el.contactErr.hidden = contactVal.replace(/\s/g, "").length >= 5;
-    el.contact.setAttribute("aria-invalid", contactVal.replace(/\s/g, "").length < 5);
-    if (contactVal.replace(/\s/g, "").length < 5) ok = false;
+    el.contactErr.hidden = contactOk;
+    el.contact.setAttribute("aria-invalid", contactOk ? "false" : "true");
+    if (!contactOk) markInvalid(el.contact);
 
-    el.payerErr.hidden = payerVal.length > 0;
-    el.payer.setAttribute("aria-invalid", payerVal.length === 0);
-    if (!payerVal) ok = false;
+    el.payerErr.hidden = payerOk;
+    el.payer.setAttribute("aria-invalid", payerOk ? "false" : "true");
+    if (!payerOk) markInvalid(el.payer);
 
-    if (!ok) return;
+    el.consentErr.hidden = consentOk;
+    el.consentBox.classList.toggle("is-invalid", !consentOk);
+    el.consentChecks.forEach(function (c) { c.setAttribute("aria-invalid", consentOk ? "false" : "true"); });
+    if (!consentOk) markInvalid(el.consentChecks[0]);
+
+    if (!linkOk || !contactOk || !payerOk || !consentOk) {
+      if (firstInvalid) {
+        firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+        try { firstInvalid.focus({ preventScroll: true }); } catch (err) { firstInvalid.focus(); }
+      }
+      return;
+    }
 
     qty = clampQty(qty);
     daily = clampDaily(daily);
@@ -833,26 +1085,42 @@
     var photoVal = el.photoNote.value.trim();
     var days = Math.ceil(qty / Math.max(1, daily));
     var total = qty * CONFIG.PRICE;
+    var consent = consentValues();
+    var consentAt = new Date().toISOString();
+
+    lastOrder = {
+      link: linkVal, contact: contactVal, payer: payerVal,
+      keyword: keywordVal, photo: photoVal,
+      qty: qty, daily: daily, days: days, total: total
+    };
+
+    function esc(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
     var rows = [
       ["총 금액", fmt(total) + "원"],
       ["총 발행 건수", fmt(qty) + "건"],
       ["하루 발행", fmt(daily) + "건 (약 " + fmt(days) + "일)"],
-      ["매장 정보", linkVal],
+      ["플레이스 주소", linkVal],
       ["연락처", contactVal],
       ["입금자명", payerVal]
     ];
     if (keywordVal) rows.push(["희망 키워드", keywordVal]);
     if (photoVal) rows.push(["희망 사진", photoVal]);
     el.sheetRows.innerHTML = rows.map(function (r) {
-      return "<tr><th>" + r[0] + "</th><td>" + r[1].replace(/</g, "&lt;") + "</td></tr>";
+      return "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>";
     }).join("");
+
     var payload = {
       qty: qty, daily: daily, days: days, total: total,
       start: "안내 일정 맞춰 시작",
       link: linkVal, contact: contactVal, payer: payerVal,
       keyword: keywordVal, photoNote: photoVal,
-      submitted_at: new Date().toISOString()
+      consent: consent, consent_at: consentAt,
+      submitted_at: consentAt
     };
+    var leadDetail = { value: total, currency: "KRW", qty: qty, daily: daily };
+
     if (CONFIG.GAS_URL) {
       var btn = document.getElementById("submitBtn");
       btn.disabled = true;
@@ -864,66 +1132,125 @@
         body: JSON.stringify(payload)
       }).then(function () {
         el.sheetNote.textContent = "접수되었습니다. 입금 확인 후 안내드린 일정에 맞춰 발행을 시작합니다.";
-        el.sheetBank.textContent = CONFIG.BANK;
-        el.sheet.setAttribute("data-open", "true");
-        el.sheet.setAttribute("aria-hidden", "false");
+        openSheet();
+        trackEvent("Lead", leadDetail);
       }).catch(function () {
         el.sheetNote.textContent = "일시적 전송 지연이 있어요. 아래 내역을 복사해 카톡으로 보내주시면 확인 후 접수해 드립니다.";
-        el.sheetBank.textContent = CONFIG.BANK;
-        el.sheet.setAttribute("data-open", "true");
-        el.sheet.setAttribute("aria-hidden", "false");
+        openSheet();
       }).finally(function () {
         btn.disabled = false;
         btn.textContent = "이 견적으로 작업 접수하기";
       });
-    } else {
-      el.sheetNote.textContent = "[미리보기] 계좌·구글 시트 연동 시 누르면 시트 기록 + 슬랙 알림이 발송됩니다. (현재는 복사 폴백 상태)";
-      el.sheetBank.textContent = CONFIG.BANK;
-      el.sheet.setAttribute("data-open", "true");
-      el.sheet.setAttribute("aria-hidden", "false");
     }
   });
 
-  el.sheetClose.addEventListener("click", function () {
-    el.sheet.setAttribute("data-open", "false");
-    el.sheet.setAttribute("aria-hidden", "true");
-  });
+  el.sheetClose.addEventListener("click", closeSheet);
   el.sheet.addEventListener("click", function (e) {
-    if (e.target === el.sheet) el.sheetClose.click();
+    if (e.target === el.sheet) closeSheet();
   });
-  function getOrderText() {
-    var d = effectiveDaily();
-    var days = Math.ceil(qty / d);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && el.sheet.getAttribute("data-open") === "true") closeSheet();
+  });
+
+  /* ── 완료 화면: 접수 내용 복사 · 카톡 채널 열기 (계좌·실명 노출 0건) ── */
+  function orderTextFrom(o) {
     var lines = [
       "[닿다 접수 내역]",
-      "매장: " + el.placeLink.value.trim(),
-      "수량: " + qty + "건 (하루 " + d + "건 / " + days + "일)",
-      "총액: " + fmt(qty * CONFIG.PRICE) + "원",
-      "입금자명: " + el.payer.value.trim(),
-      "연락처: " + el.contact.value.trim()
+      "업체명/링크: " + o.link,
+      "총 건수: " + fmt(o.qty) + "건",
+      "하루 건수: " + fmt(o.daily) + "건 (예상 " + fmt(o.days) + "일)",
+      "총액: " + fmt(o.total) + "원",
+      "입금자명: " + o.payer,
+      "연락처: " + o.contact
     ];
-    var kw = el.keyword.value.trim();
-    var ph = el.photoNote.value.trim();
-    if (kw) lines.push("희망 키워드: " + kw);
-    if (ph) lines.push("희망 사진: " + ph);
+    if (o.keyword) lines.push("희망 키워드: " + o.keyword);
+    if (o.photo) lines.push("희망 사진: " + o.photo);
     return lines.join("\n");
   }
 
-  el.sheetKakao.addEventListener("click", function () {
-    var txt = getOrderText();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).catch(function () {});
+  function getOrderText() {
+    if (lastOrder) return orderTextFrom(lastOrder);
+    var d = effectiveDaily();
+    return orderTextFrom({
+      link: el.placeLink.value.trim(),
+      contact: el.contact.value.trim(),
+      payer: el.payer.value.trim(),
+      keyword: el.keyword.value.trim(),
+      photo: el.photoNote.value.trim(),
+      qty: qty, daily: d, days: Math.ceil(qty / d), total: qty * CONFIG.PRICE
+    });
+  }
+
+  function copyText(text, done) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      document.body.removeChild(ta);
+      if (done) done(ok);
     }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        if (done) done(true);
+      }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  var copyResetTimer = null;
+  el.sheetCopy.addEventListener("click", function () {
+    copyText(getOrderText(), function (ok) {
+      el.sheetCopy.textContent = ok ? "복사됨!" : "복사가 안 됐어요. 다시 눌러 주세요";
+      if (copyResetTimer) clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(function () {
+        el.sheetCopy.textContent = "접수 내용 복사";
+      }, 1800);
+    });
   });
 
-  el.sheetCopy.addEventListener("click", function () {
-    var txt = getOrderText();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function () {
-        el.sheetCopy.textContent = "복사 완료!";
-        setTimeout(function () { el.sheetCopy.textContent = "접수 내역 수동 복사"; }, 1800);
-      });
+  el.sheetKakao.addEventListener("click", function () {
+    // 카톡 채널로 넘어가기 직전에 한 번 더 조용히 복사해 둡니다 (붙여넣기 실수 방지)
+    copyText(getOrderText(), null);
+  });
+
+  /* ── v4.1: 픽셀 이벤트 트리거 위치 ─────────────────────────────
+     QuoteView: 견적 박스가 처음 화면에 보일 때 1회
+     Contact:   카톡 채널 링크(상단·미니카드·완료 화면) 클릭 시
+     Lead:      접수 완료 시 */
+  var quoteViewSent = false;
+  function trackQuoteView() {
+    if (quoteViewSent) return;
+    quoteViewSent = true;
+    trackEvent("QuoteView", { value: qty * CONFIG.PRICE, currency: "KRW", qty: qty, daily: effectiveDaily() });
+  }
+  (function watchQuoteView() {
+    var box = document.querySelector(".quote-box");
+    if (box && "IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) { trackQuoteView(); io.disconnect(); break; }
+        }
+      }, { threshold: 0.35 });
+      io.observe(box);
+    } else {
+      trackQuoteView();
     }
+  })();
+
+  ["heroKakao", "dailyKakao", "sheetKakao"].forEach(function (id) {
+    var node = document.getElementById(id);
+    if (node) node.addEventListener("click", function () {
+      trackEvent("Contact", { source: id });
+    });
   });
 
   render();
